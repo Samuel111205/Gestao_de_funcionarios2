@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Departamentos{% endblock %}
+{% block content %}
+
+<style>
+.top-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:15px;
+}
+
+.search-box{
+  padding:8px 12px;
+  border-radius:6px;
+  border:1px solid #ccc;
+  width:220px;
+}
+
+.filter{
+  padding:8px 12px;
+  border-radius:6px;
+  border:1px solid #ccc;
+}
+
+.badge{
+  padding:5px 10px;
+  border-radius:12px;
+  font-size:.8rem;
+  font-weight:600;
+}
+
+.badge-ativo{ background:#2ecc71; color:white; }
+.badge-inativo{ background:#e7080f; color:white; }
+
+.action-btn{
+  cursor:pointer;
+  color:#350FA3;
+  font-weight:600;
+}
+  table{
+    width: 800px;
+    height: 200px;
+    border-collapse: collapse;
+  }
+  td{
+    border: 1px solid black;
+    padding: 9px;
+    text-align: left;
+  }
+  th{
+    border: 1px solid black;
+    padding: 9px;
+  }
+  .Acoes{
+    text-align: right;
+  }
+  .numero{
+    text-align: right;
+  }
+  caption{
+    font-size: 2em;
+    font-weight: bold;
+    padding: 10px;
+  }
+</style>
+
+<h2>Departamentos</h2>
+
+<div class="top-bar">
+  <div>
+    <input id="search" class="search-box" placeholder="Pesquisar departamento">
+    <select id="filter" class="filter">
+      <option value="todos">Todos</option>
+      <option value="ativo">Ativo</option>
+      <option value="inativo">Inativo</option>
+    </select>
+  </div>
+
+  <a href="{{ url_for('departamento.cadastrar_departamentos')}}" class="btn btn-primary">
+    Novo departamento
+  </a>
+</div>
+
+<table class="table table-striped" id="tabela">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Departamento</th>
+            <th>Status</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for dep in departamentos.items %}
+        <tr data-status="{{ 'ativo' if dep.ativo else 'inativo' }}">
+            <td class="numero">{{ dep.id }}</td>
+            <td class="nome">{{ dep.nome_departamento }}</td>
+            <td class="Acoes">
+                {% if dep.ativo %}
+                    <span class="badge badge-ativo">Ativo</span>
+                {% else %}
+                    <span class="badge badge-inativo">Inativo</span>
+                {% endif %}
+            </td>
+            <td class="Acoes">
+                {% if dep.ativo %}
+                    <a class="action-btn" 
+                       href="{{ url_for('departamento.desativar_departamento', departamento_id=dep.id ) }}"
+                       onclick="return confirmar('desativar')">
+                        Desativar
+                    </a>
+                {% else %}
+                    <a class="action-btn" 
+                       href="{{ url_for('departamento.ativar_departamento', departamento_id=dep.id) }}"
+                       onclick="return confirmar('ativar')">
+                        Ativar
+                    </a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<script>
+const search = document.getElementById("search");
+const filter = document.getElementById("filter");
+const linhas = document.querySelectorAll("#tabela tbody tr");
+
+search.addEventListener("input", filtrar);
+filter.addEventListener("change", filtrar);
+
+function filtrar(){
+  const texto = search.value.toLowerCase();
+  const status = filter.value;
+
+  linhas.forEach(linha=>{
+    const nome = linha.querySelector(".nome").innerText.toLowerCase();
+    const st = linha.dataset.status;
+
+    let visivel = true;
+
+    if(!nome.includes(texto)) visivel=false;
+    if(status !== "todos" && st !== status) visivel=false;
+
+    linha.style.display = visivel ? "" : "none";
+  });
+}
+
+function confirmar(acao){
+  return confirm(`Tem certeza que deseja ${acao} este departamento?`);
+}
+</script>
+
+{% endblock %}

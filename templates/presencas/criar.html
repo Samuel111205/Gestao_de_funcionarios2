@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Registo de Presença{% endblock %}
+{% block content %}
+
+<style>
+.presenca-box{
+  max-width:600px;
+  margin:30px auto;
+  background:var(--card);
+  padding:25px;
+  border-radius:12px;
+  box-shadow:0 8px 22px rgba(0,0,0,.15);
+}
+
+.presenca-title{
+  font-weight:700;
+  color:var(--primary);
+  margin-bottom:10px;
+}
+
+.presenca-sub{
+  opacity:.7;
+  margin-bottom:20px;
+}
+
+.presenca-form{
+  display:grid;
+  gap:15px;
+}
+
+.presenca-group{
+  display:flex;
+  flex-direction:column;
+}
+
+.presenca-group label{
+  font-weight:600;
+  margin-bottom:5px;
+}
+
+.presenca-group input[type="date"]{
+  padding:10px;
+  border-radius:6px;
+  border:1px solid #ccc;
+}
+
+.presenca-check{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-weight:600;
+}
+
+.presenca-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+  margin-top:10px;
+}
+</style>
+
+<div class="presenca-box">
+
+  <h2 class="presenca-title">Registo de presença</h2>
+  <div class="presenca-sub">
+    Funcionário: <strong>{{ funcionario.nome }}</strong>
+  </div>
+
+  <form id="formPresenca"
+        class="presenca-form"
+        action="{{ url_for('presenca.registrar', funcionario_id=funcionario.id) }}"
+        method="post">
+
+    <div class="presenca-group">
+      <label>Data</label>
+      <input type="date" id="data" name="data" required>
+    </div>
+
+    <div class="presenca-check">
+      <input type="checkbox" id="presente" name="presente" checked>
+      <label for="presente">Presente</label>
+    </div>
+
+    <div class="presenca-actions">
+      <a href="{{ url_for('funcionario.listar_funcionarios') }}" class="btn btn-secondary">
+        Cancelar
+      </a>
+      <button type="submit" class="btn btn-primary">
+        Registrar presença
+      </button>
+    </div>
+
+  </form>
+
+</div>
+
+<script>
+document.getElementById("formPresenca").addEventListener("submit", function(e){
+  const data = document.getElementById("data").value;
+
+  if(!data){
+    e.preventDefault();
+    showToast("Selecione a data");
+    return;
+  }
+
+  showToast("Presença validada");
+});
+</script>
+
+{% endblock %}

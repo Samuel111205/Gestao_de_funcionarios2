@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Atualizar Salários{% endblock %}
+{% block content %}
+
+<style>
+.update-box{
+  max-width:900px;
+  margin:30px auto;
+  background:var(--card);
+  padding:25px;
+  border-radius:12px;
+  box-shadow:0 8px 22px rgba(0,0,0,.15);
+}
+
+.update-title{
+  font-weight:700;
+  color:var(--primary);
+  margin-bottom:15px;
+}
+
+.update-table{
+  width:100%;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.update-table th{
+  background:linear-gradient(to right,var(--accent),var(--primary));
+  color:white;
+  padding:12px;
+}
+
+.update-table td{
+  padding:12px;
+  border-bottom:1px solid #eee;
+}
+
+.action-btn{
+  cursor:pointer;
+  color:#350FA3;
+  font-weight:600;
+}
+</style>
+
+<div class="update-box">
+
+  <h2 class="update-title">Atualização de salários</h2>
+
+  <table class="update-table">
+    <thead>
+      <tr>
+        <th>Funcionário</th>
+        <th>Salário atual</th>
+        <th>Data início</th>
+        <th>Ação</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for contrato in contratos %}
+      {% if contrato.salario_ativo %}
+      <tr>
+        <td>{{ contrato.funcionario.nome_funcionario }}</td>
+        <td>{{ contrato.salario_ativo.valor }}</td>
+        <td>{{ contrato.salario_ativo.data_inicio }}</td>
+        <td>
+          <a class="action-btn" href="{{ url_for('salario.criar_salario', contrato_id=contrato.id) }}">
+            Atualizar salário
+          </a>
+        </td>
+      </tr>
+      {% endif %}
+      {% endfor %}
+    </tbody>
+  </table>
+
+</div>
+
+{% endblock %}

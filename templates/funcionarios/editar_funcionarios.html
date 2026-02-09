@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Editar Funcionário{% endblock %}
+{% block content %}
+
+<style>
+.form-box{
+  max-width:700px;
+  margin:30px auto;
+  background:var(--card);
+  padding:25px;
+  border-radius:12px;
+  box-shadow:0 8px 20px rgba(0,0,0,.15);
+}
+
+.form-title{
+  font-weight:700;
+  margin-bottom:20px;
+  color:var(--primary);
+}
+
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+
+.form-group{
+  display:flex;
+  flex-direction:column;
+}
+
+.form-group label{
+  font-weight:600;
+  margin-bottom:5px;
+}
+
+.form-group input,
+.form-group select{
+  padding:10px;
+  border-radius:6px;
+  border:1px solid #ccc;
+}
+
+.form-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+  margin-top:20px;
+}
+</style>
+
+<div class="form-box">
+  <h2 class="form-title">Editar Funcionário</h2>
+
+  <form id="formEditar" action="{{ url_for('funcionario.atualizar_funcionario', funcionario_id=funcionario.id)}}" method="post">
+
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label>Nome</label>
+        <input type="text" name="nome" id="nome" value="{{ funcionario.nome_funcionario }}" required>
+      </div>
+
+      <div class="form-group">
+        <label>Estado civil</label>
+        <input type="text" name="estado_civil" id="estado_civil" value="{{ funcionario.estado_civil }}" required>
+      </div>
+
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" name="email" id="email" value="{{ funcionario.email }}" required>
+      </div>
+
+      <div class="form-group">
+        <label>Telefone</label>
+        <input type="text" name="telefone" id="telefone" value="{{ funcionario.telefone }}" required>
+      </div>
+
+      <div class="form-group" style="grid-column:1/3;">
+        <label>Cargo</label>
+        <select name="cargo_id" id="cargo_id" required>
+          {% for cargo in cargos %}
+            <option value="{{ cargo.id }}" {% if funcionario.cargo_id==cargo.id %} selected {% endif %}>
+              {{ cargo.nome_cargo }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+    </div>
+
+    <div class="form-actions">
+      <a href="{{ url_for('funcionario.listar_funcionarios') }}" class="btn btn-secondary">Cancelar</a>
+      <button type="submit" class="btn btn-primary">Salvar alterações</button>
+    </div>
+
+  </form>
+</div>
+
+<script>
+document.getElementById("formEditar").addEventListener("submit", function(e){
+  const nome = nomeInput = document.getElementById("nome").value.trim();
+  const email = document.getElementById("email").value.trim();
+
+  if(nome.length < 3){
+    e.preventDefault();
+    showToast("Nome muito curto");
+    return;
+  }
+
+  if(!email.includes("@")){
+    e.preventDefault();
+    showToast("Email inválido");
+    return;
+  }
+
+  showToast("Dados validados com sucesso");
+});
+</script>
+
+{% endblock %}
+

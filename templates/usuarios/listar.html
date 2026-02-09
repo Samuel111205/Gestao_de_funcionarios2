@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %} Login {% endblock %}
+
+{% block content %}
+<style>
+  table{
+    width: 200px;
+    height: 200px;
+    border-collapse: collapse;
+  }
+  td{
+    border: 1px solid black;
+    padding: 9px;
+    text-align: left;
+  }
+  th{
+    border: 1px solid black;
+    padding: 9px;
+  }
+  .Acoes{
+    text-align: right;
+  }
+  caption{
+    font-size: 2em;
+    font-weight: bold;
+    padding: 10px;
+  }
+</style>
+
+
+<a href="{{ url_for('usuarios.criar_usuario') }}" class="btn btn-primary">Criar novo usuarios</a>
+{% if usuarios %}
+  <table class="table">
+    <caption>Lista de usuarios</caption>
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Email</th>
+          <th>Perfil</th>
+          <th>Status</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in usuarios %}
+        <tr>
+          <td>{{ u.nome }}</td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.perfil }}</td>
+          <td>
+            {% if u.ativo %}
+              Ativo
+            {% else %}
+              Desativado
+            {% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('usuarios.editar_usuario', id=u.id)}}" class="btn btn-danger">Editar</a>
+            <a href="{{ url_for('usuarios.desativar_usuario', id=u.id)}}" class="btn btn-danger" onclick="return confirm('Tem certeza de que deseja desativar este usuario?')">Desativar</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+  </table>
+{% else %}
+  <p>Não há usuarios cadastrados</p>
+{% endif %}
+{% endblock %}

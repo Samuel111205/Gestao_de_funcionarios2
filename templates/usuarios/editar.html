@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %} Login {% endblock %}
+
+{% block content %}
+<h1>Editar usuario</h1>
+<form method="post">
+  <div>
+    <label for="nome">Nome</label>
+    <input type="text" name="nome" id="nome" value="{{ usuario.nome }}" required>
+  </div>
+  <div>
+    <label for="email">Email: </label>
+    <input type="email" id="email" name="email" value="{{ usuario.email }}" required>
+  </div>
+  <div>
+    <label for="perfil">Perfil</label>
+    <select name="perfil" id="perfil">
+      <option value="usuario" {% if usuario.perfil=='usuario' %} selected{% endif %}>
+        Usuario 
+      </option>
+      <option value="administrador" {% if usuario.perfil == 'administrador' %} selected{% endif %}>Administrador</option>
+    </select>
+  </div>
+  <button type="submit">Salvar Alterações</button>
+</form>
+{% endblock %}

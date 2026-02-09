@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %} Dashboard {% endblock %}
+{% block content %}
+
+<style>
+  body {
+    background-color: #f4f6f9;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  .dashboard-container {
+    padding: 30px;
+  }
+
+  .dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+  }
+
+  .dashboard-header h2 {
+    font-weight: 600;
+    color: #333;
+  }
+
+  .btn-modern {
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: 500;
+    transition: 0.3s ease;
+  }
+
+  .btn-primary-modern {
+    background-color: #2563eb;
+    color: white;
+  }
+
+  .btn-primary-modern:hover {
+    background-color: #1e40af;
+  }
+
+  .card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+
+  .card h4 {
+    margin-bottom: 15px;
+    font-weight: 600;
+    color: #444;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th {
+    background-color: #1f2937;
+    color: white;
+    padding: 10px;
+    text-align: left;
+  }
+
+  td {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+  }
+
+  tbody tr:hover {
+    background-color: #f1f5f9;
+  }
+
+  .numero {
+    text-align: right;
+    font-weight: 500;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  @media(min-width: 992px){
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+  }
+</style>
+
+<div class="dashboard-container">
+
+  <div class="dashboard-header">
+    <h2>Relatórios Financeiros</h2>
+
+    <div>
+      <a href="{{ url_for('cargos.exportar_cargos') }}">
+        <button class="btn-modern btn-primary-modern">Exportar Excel</button>
+      </a>
+
+      <a href="{{ url_for('home.exportar_relatorio_executivo') }}">
+        <button class="btn-modern btn-primary-modern">Relatório Executivo</button>
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>Custo Salarial por Departamento e Cargo</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>Departamento</th>
+          <th>Cargo</th>
+          <th>Custo Total</th>
+          <th>Média Salarial</th>
+          <th>Total Contratos</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in dado_cargos %}
+        <tr>
+          <td>{{ item.departamento }}</td>
+          <td>{{ item.cargo }}</td>
+          <td class="numero">{{ item.custo_total }} kz</td>
+          <td class="numero">{{ item.media_salarial }} kz</td>
+          <td class="numero">{{ item.total_contratos }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid-2">
+
+    <div class="card">
+      <h4>Contratações por Mês</h4>
+      <table>
+        <thead>
+          <tr>
+            <th>Mês</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in dados_contratos %}
+          <tr>
+            <td>{{ item.mes }}</td>
+            <td class="numero">{{ item.total }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h4>Custo Salarial por Mês</h4>
+      <table>
+        <thead>
+          <tr>
+            <th>Mês</th>
+            <th>Custo Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in dados_salarios %}
+          <tr>
+            <td>{{ item.mes }}</td>
+            <td class="numero">{{ item.custo_total }} kz</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+  <div class="card">
+    <h4>Analise de Turnover {{ dados_turnover.ano }}</h4>
+    <p>Entradas: {{ dados_turnover.entradas }} </p>
+    <p>Saidas: {{ dados_turnover.saidas }}</p>
+    <p>Taxa de Turnover: {{ dados_turnover.taxa_turnover_percentual }}%</p>
+  </div>
+
+</div>
+
+<script>
+  // Pequena melhoria visual: formatação automática de números
+  document.querySelectorAll(".numero").forEach(el => {
+      let valor = parseFloat(el.innerText.replace("kz", "").trim());
+      if(!isNaN(valor)){
+          el.innerText = valor.toLocaleString("pt-PT") + " kz";
+      }
+  });
+</script>
+
+{% endblock %}

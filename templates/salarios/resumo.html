@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Resumo da Folha Salarial{% endblock %}
+{% block content %}
+
+<style>
+.salary-box{
+  max-width:720px;
+  margin:30px auto;
+  background:var(--card);
+  padding:25px;
+  border-radius:12px;
+  box-shadow:0 8px 22px rgba(0,0,0,.15);
+}
+
+.salary-title{
+  font-weight:700;
+  color:var(--primary);
+  margin-bottom:15px;
+}
+
+.salary-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:15px;
+}
+
+.salary-name{
+  font-size:1.1rem;
+  font-weight:600;
+}
+
+.salary-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+  margin-top:15px;
+}
+
+.salary-item{
+  background:rgba(0,0,0,.03);
+  padding:12px;
+  border-radius:8px;
+}
+
+.salary-item strong{
+  display:block;
+  font-size:.85rem;
+  opacity:.7;
+}
+
+.salary-item span{
+  font-size:1.1rem;
+  font-weight:600;
+}
+
+.salary-total{
+  margin-top:25px;
+  padding:18px;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  color:white;
+  border-radius:10px;
+  text-align:center;
+}
+
+.salary-total h3{
+  margin:0;
+  font-size:1rem;
+  opacity:.9;
+}
+
+.salary-total strong{
+  display:block;
+  font-size:2rem;
+  margin-top:5px;
+}
+</style>
+
+<div class="salary-box">
+
+  <div class="salary-header">
+    <h2 class="salary-title">Resumo da Folha Salarial</h2>
+  </div>
+
+  <div class="salary-name">
+    Funcionário: {{ contrato.funcionario.nome_funcionario }}
+  </div>
+
+  <div class="salary-grid">
+
+    <div class="salary-item">
+      <strong>Salário base</strong>
+      <span>{{ salario.valor }}</span>
+    </div>
+
+    <div class="salary-item">
+      <strong>Horas normais</strong>
+      <span>{{ horas_normais }}</span>
+    </div>
+
+    <div class="salary-item">
+      <strong>Horas extras</strong>
+      <span>{{ horas_extras }}</span>
+    </div>
+
+    <div class="salary-item">
+      <strong>Atrasos</strong>
+      <span>{{ minutos_atraso }} min</span>
+    </div>
+
+  </div>
+
+  <div class="salary-total">
+    <h3>Total a pagar</h3>
+    <strong>{{ total_pagar }}</strong>
+  </div>
+
+</div>
+
+{% endblock %}

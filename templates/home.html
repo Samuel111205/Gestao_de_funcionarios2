@@ -1,0 +1,80 @@
+<style>
+.navbar-app{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 30px;
+  background:linear-gradient(to right, var(--accent), var(--primary));
+  color:white;
+}
+
+.navbar-menu a{
+  margin-right:18px;
+  text-decoration:none;
+  color:white;
+  font-weight:500;
+  opacity:.9;
+  position: sticky;
+  top: -1px;
+}
+
+.navbar-menu a:hover{ opacity:1; }
+
+.logo{
+  font-weight:700;
+  font-size:1.1rem;
+}
+
+.user-area{
+  display:flex;
+  align-items:center;
+  gap:15px;
+}
+
+.toggle{
+  cursor:pointer;
+  font-size:1.2rem;
+}
+</style>
+
+<header class="navbar-app">
+
+  <div class="logo">Gestão de Funcionários</div>
+
+  <nav class="navbar-menu">
+    <a href="{{ url_for('home.dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('funcionario.listar_funcionarios') }}">Funcionários</a>
+    <a href="{{ url_for('departamento.listar_departamento') }}">Departamentos</a>
+    <a href="{{ url_for('cargos.listar_cargo') }}">Cargos</a>
+    <a href="{{ url_for('contrato.listar_contratos') }}">Contratos</a>
+    <a href="{{ url_for('usuarios.listar_usuarios') }}">Usuários</a>
+    <a href="{{ url_for('home.relatorios') }}">Relatorios</a>
+  </nav>
+
+  <div class="user-area">
+    <span id="darkToggle" class="toggle">🌙</span>
+
+    {% if current_user.is_authenticated %}
+      <span>{{ current_user.nome }}</span>
+      <a href="{{ url_for('usuarios.logout') }}" style="color:white;">Logout</a>
+    {% else %}
+      <a href="{{ url_for('usuarios.login') }}" style="color:white;">Login</a>
+    {% endif %}
+  </div>
+
+</header>
+
+<script>
+const darkToggle = document.getElementById("darkToggle");
+
+if(localStorage.getItem("dark_mode")==="true"){
+  darkToggle.innerText="☀️";
+}
+
+darkToggle.addEventListener("click",()=>{
+  document.body.classList.toggle("dark");
+  const ativo = document.body.classList.contains("dark");
+  localStorage.setItem("dark_mode", ativo);
+  darkToggle.innerText = ativo ? "☀️" : "🌙";
+});
+</script>

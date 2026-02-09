@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% block title %}Funcionários{% endblock %}
+{% block content %}
+
+<style>
+
+.table-container{
+  background:var(--card);
+  padding:25px;
+  border-radius:14px;
+  box-shadow:0 8px 24px rgba(0,0,0,.06);
+}
+
+.table-header{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:15px;
+  margin-bottom:20px;
+}
+
+.search-input{
+  padding:8px 12px;
+  border-radius:8px;
+  border:1px solid #ddd;
+  width:250px;
+}
+
+.filter-select{
+  padding:8px 12px;
+  border-radius:8px;
+  border:1px solid #ddd;
+}
+
+.table-modern{
+  width:100%;
+  border-collapse:collapse;
+}
+
+.table-modern th,
+.table-modern td{
+  padding:12px;
+  border-bottom:1px solid rgba(0,0,0,.05);
+}
+
+.table-modern th{
+  cursor:pointer;
+  background:var(--primary);
+  color:white;
+}
+
+.table-modern tbody tr:hover{
+  background:rgba(0,0,0,.03);
+}
+
+.badge{
+  padding:5px 10px;
+  border-radius:20px;
+  font-size:.75rem;
+}
+
+.ativo{ background:#dcfce7; color:#166534; }
+.ferias{ background:#fef9c3; color:#854d0e; }
+.encerrado{ background:#fee2e2; color:#991b1b; }
+
+.acoes{
+  display:flex;
+  gap:10px;
+}
+
+.acao-btn{
+  cursor:pointer;
+  background:none;
+  border:none;
+  font-size:1rem;
+  transition:.2s;
+}
+
+.acao-btn:hover{
+  transform:scale(1.2);
+}
+
+.selected-count{
+  font-size:.9rem;
+  opacity:.7;
+}
+
+</style>
+
+<div class="table-container">
+
+<div class="table-header">
+  <input type="text" id="searchInput" class="search-input" placeholder="Pesquisar funcionário...">
+  
+  <select id="statusFilter" class="filter-select">
+    <option value="">Todos Status</option>
+    <option value="Ativo">Ativo</option>
+    <option value="Férias">Férias</option>
+    <option value="Encerrado">Encerrado</option>
+  </select>
+
+  <span id="selectedCount" class="selected-count">0 selecionados</span>
+</div>
+
+<table class="table-modern" id="funcTable">
+
+<thead>
+<tr>
+  <th></th>
+  <th onclick="sortTable(1)">Funcionário</th>
+  <th onclick="sortTable(2)">ID</th>
+  <th onclick="sortTable(3)">Departamento</th>
+  <th onclick="sortTable(4)">Cargo</th>
+  <th onclick="sortTable(5)">Status</th>
+  <th>Ações</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for f in funcionarios %}
+<tr>
+  <td><input type="checkbox" class="row-check"></td>
+
+  <td>
+    <strong>{{ f.nome_funcionario }}</strong><br>
+    <small>{{ f.email }}</small>
+  </td>
+
+  <td>{{ f.id }}</td>
+  <td>{{ f.cargo.departamento.nome_departamento }}</td>
+  <td>{{ f.cargo.nome_cargo }}</td>
+
+  <td>
+    {% set status=f.statu_atual() %}
+    {% if status=="Ativo" %}
+        <span class="badge ativo">Ativo</span>
+    {% elif status=="Férias" %}
+        <span class="badge ferias">Férias</span>
+    {% else %}
+        <span class="badge encerrado">Encerrado</span>
+    {% endif %}
+  </td>
+
+  <td>
+    <div class="acoes">
+      <a class="acao-btn"
+         href="{{ url_for('funcionario.ver_dados_do_funcionario', funcionario_id=f.id) }}">👁</a>
+
+      <button class="acao-btn"
+        onclick="openGlobalModal('Eliminar funcionário?', function(){ window.location='{{ url_for('funcionario.deletar_funcionario', funcionario_id=f.id) }}' })">
+        🗑
+      </button>
+
+      <a class="acao-btn"
+         href="{{ url_for('funcionario.editar_funcionario', funcionario_id=f.id) }}">✏</a>
+    </div>
+  </td>
+
+</tr>
+{% endfor %}
+
+</tbody>
+</table>
+
+</div>
+
+<script>
+
+/* =========================
+   PESQUISA DINÂMICA
+========================= */
+
+document.getElementById("searchInput").addEventListener("keyup", function(){
+  const filter = this.value.toLowerCase();
+  const rows = document.querySelectorAll("#funcTable tbody tr");
+
+  rows.forEach(row=>{
+    const text = row.innerText.toLowerCase();
+    row.style.display = text.includes(filter) ? "" : "none";
+  });
+});
+
+/* =========================
+   FILTRO POR STATUS
+========================= */
+
+document.getElementById("statusFilter").addEventListener("change", function(){
+  const value = this.value;
+  const rows = document.querySelectorAll("#funcTable tbody tr");
+
+  rows.forEach(row=>{
+    const status = row.cells[5].innerText.trim();
+    if(!value || status === value){
+      row.style.display="";
+    } else{
+      row.style.display="none";
+    }
+  });
+});
+
+/* =========================
+   ORDENAÇÃO
+========================= */
+
+function sortTable(columnIndex){
+  const table = document.getElementById("funcTable");
+  const rows = Array.from(table.rows).slice(1);
+  const asc = table.classList.toggle("asc");
+
+  rows.sort((a,b)=>{
+    let x = a.cells[columnIndex].innerText.toLowerCase();
+    let y = b.cells[columnIndex].innerText.toLowerCase();
+    return asc ? x.localeCompare(y) : y.localeCompare(x);
+  });
+
+  rows.forEach(row=>table.appendChild(row));
+}
+
+/* =========================
+   CONTADOR DE SELECIONADOS
+========================= */
+
+const checkboxes = document.querySelectorAll(".row-check");
+const selectedCount = document.getElementById("selectedCount");
+
+checkboxes.forEach(cb=>{
+  cb.addEventListener("change", ()=>{
+    const selected = document.querySelectorAll(".row-check:checked").length;
+    selectedCount.innerText = selected + " selecionados";
+  });
+});
+
+</script>
+
+{% endblock %}
+

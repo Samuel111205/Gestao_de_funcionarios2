@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Cadastrar departamento{% endblock %}
+{% block content %}
+
+<style>
+.form-container {
+  max-width: 720px;
+  margin: 1.25rem auto;
+  padding: 1.25rem;
+  background: linear-gradient(to bottom, #BF0F1E, #130950);
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(0,0,0,.4);
+}
+
+h2{ color:#fff; }
+
+.form-control{
+  padding:12px;
+  border-radius:6px;
+  border:1px solid #ccc;
+}
+
+.form-control:focus{
+  border-color:#350FA3;
+  box-shadow:0 0 0 2px rgba(53,15,163,.3);
+}
+
+.input-error{ border:2px solid #e7080f; }
+.input-ok{ border:2px solid #2ecc71; }
+
+.btn{
+  padding:10px 18px;
+  font-weight:600;
+}
+
+.alert-box{
+  display:none;
+  padding:10px;
+  margin-bottom:12px;
+  border-radius:6px;
+  text-align:center;
+  font-weight:600;
+}
+
+.alert-error{ background:#e7080f; color:#fff; }
+.alert-success{ background:#2ecc71; color:#fff; }
+</style>
+
+<div class="form-container">
+    <h2>Cadastrar departamento</h2>
+
+    <div id="alerta" class="alert-box"></div>
+
+    <form id="formDep" action="{{url_for('departamento.inserir_departamento')}}" method="post" class="mt-3" novalidate>
+
+        <div class="mb-3">
+            <label for="nome" class="form-label text-white">Nome do departamento</label>
+            <input id="nome" type="text" name="nome_departamento" class="form-control" required>
+        </div>
+
+        <button id="btnCadastrar" class="btn btn-primary">Cadastrar</button>
+    </form>
+</div>
+
+<script>
+const form = document.getElementById("formDep");
+const nome = document.getElementById("nome");
+const alerta = document.getElementById("alerta");
+const btn = document.getElementById("btnCadastrar");
+
+function mostrarAlerta(tipo,msg){
+  alerta.className = `alert-box alert-${tipo}`;
+  alerta.innerText = msg;
+  alerta.style.display="block";
+  setTimeout(()=>{alerta.style.display="none"},3000);
+}
+
+nome.addEventListener("input", ()=>{
+  nome.classList.remove("input-error","input-ok");
+  if(nome.value.length >= 3){
+    nome.classList.add("input-ok");
+  }
+});
+
+form.addEventListener("submit",(e)=>{
+  e.preventDefault();
+
+  if(nome.value.trim().length < 3){
+    nome.classList.add("input-error");
+    mostrarAlerta("error","Nome do departamento inválido");
+    return;
+  }
+
+  btn.innerText="A guardar...";
+  btn.disabled=true;
+
+  setTimeout(()=>{
+    form.submit();
+  },600);
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %} Presencas {% endblock %}
+{% block content %}
+<style>
+      table{
+    width: 900px;
+    height: 200px;
+    border-collapse: collapse;
+  }
+  td{
+    border: 1px solid black;
+    padding: 9px;
+    text-align: left;
+  }
+  th{
+    border: 1px solid black;
+    padding: 9px;
+  }
+  .Acoes{
+    text-align: right;
+  }
+  caption{
+    font-size: 2em;
+    font-weight: bold;
+    padding: 10px;
+  }
+</style>
+<h2>Controle de Presenças </h2>
+<p>
+    Funcionario: <strong>{{ contrato.funcionario.nome_funcionario }}</strong>
+</p>
+<p>
+    Tipo de contrato: <strong>{{ contrato.tipo }}</strong>
+</p>
+<hr>
+<a href="{{ url_for('presenca.registrar_entrada', contrato_id=contrato.id)}}" class="btn-primary">Registar Entrada</a>
+<br><br>
+<table class="table table-hover">
+    <tr>
+        <th>Data</th>
+        <th>Hora de Entrada</th>
+        <th>Hora de Saida</th>
+        <th>Ações</th>
+    </tr>
+    {% for p in presencas %}
+    <tr>
+        <td>{{ p.data }}</td>
+        <th>{{ p.hora_entrada or '---'}}</th>
+        <td>
+            {% if p.hora_saida %}
+                {{ p.hora_saida }}
+            {% else %}
+                ---
+            {% endif %}
+        </td>
+        <td>
+            {% if not p.hora_saida %}
+                <a href="{{ url_for('presenca.registrar_saida', presenca_id=p.id) }}">
+                    Registrar saida
+                </a>
+            {% else %}
+                Finalizado
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}
+

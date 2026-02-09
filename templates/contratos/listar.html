@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}Contratos{% endblock %}
+{% block content %}
+
+<style>
+
+.contract-container{
+  background:var(--card);
+  padding:25px;
+  border-radius:14px;
+  box-shadow:0 8px 24px rgba(0,0,0,.06);
+}
+
+.header-section{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+  flex-wrap:wrap;
+  gap:15px;
+}
+
+.btn-modern{
+  background:var(--primary);
+  color:white;
+  padding:8px 16px;
+  border:none;
+  border-radius:8px;
+  text-decoration:none;
+  font-weight:500;
+  transition:.2s;
+}
+
+.btn-modern:hover{
+  opacity:.85;
+}
+
+.table-modern{
+  width:100%;
+  border-collapse:collapse;
+}
+
+.table-modern th,
+.table-modern td{
+  padding:12px;
+  border-bottom:1px solid rgba(0,0,0,.05);
+}
+
+.table-modern th{
+  background:var(--primary);
+  color:white;
+}
+
+.table-modern tbody tr{
+  transition:.2s ease;
+}
+
+.table-modern tbody tr:hover{
+  background:rgba(0,0,0,.03);
+}
+
+.badge{
+  padding:5px 10px;
+  border-radius:20px;
+  font-size:.75rem;
+  font-weight:500;
+}
+
+.ativo{
+  background:#dcfce7;
+  color:#0a9941;
+}
+
+.encerrado{
+  background:#fee2e2;
+  color:#991b1b;
+}
+
+.acoes{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.link-acao{
+  text-decoration:none;
+  font-size:.85rem;
+  font-weight:500;
+  transition:.2s;
+  color: blue;
+}
+
+.link-acao:hover{
+  text-decoration:underline;
+}
+
+.encerrar-btn{
+  color:#eb0808;
+  cursor:pointer;
+}
+
+</style>
+
+<div class="contract-container">
+
+<div class="header-section">
+  <h4>Gestão de Contratos</h4>
+  <a href="{{ url_for('contrato.cadastrar_contratos')}}" class="btn-modern">
+    + Novo Contrato
+  </a>
+</div>
+
+<div style="overflow-x:auto;">
+<table class="table-modern">
+
+<thead>
+<tr>
+  <th>Funcionário</th>
+  <th>Tipo</th>
+  <th>Data Início</th>
+  <th>Status</th>
+  <th>Ações</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for c in contratos %}
+<tr>
+
+  <td><strong>{{ c.funcionario.nome_funcionario }}</strong></td>
+  <td>{{ c.tipo }}</td>
+  <td>{{ c.data_inicio }}</td>
+
+  <td>
+    {% if c.ativo %}
+      <span class="badge ativo">Ativo</span>
+    {% else %}
+      <span class="badge encerrado">Encerrado</span>
+    {% endif %}
+  </td>
+
+  <td>
+    <div class="acoes">
+      <a class="link-acao"
+         href="{{ url_for('salario.listar_salarios', contrato_id=c.id) }}">
+         💰 Salários
+      </a>
+
+      <a class="link-acao"
+         href="{{ url_for('presenca.listar_presencas', contrato_id=c.id) }}">
+         📅 Presenças
+      </a>
+
+      {% if c.ativo %}
+      <span class="link-acao encerrar-btn"
+        onclick="openGlobalModal(
+          'Deseja realmente encerrar este contrato?',
+          function(){ window.location='{{ url_for('contrato.encerrar_contrato', funcionario_id=c.id)}}' }
+        )">
+        ❌ Encerrar
+      </span>
+      {% endif %}
+    </div>
+  </td>
+
+</tr>
+{% endfor %}
+
+</tbody>
+
+</table>
+</div>
+
+</div>
+
+<script>
+
+/* Pequena animação de entrada */
+document.querySelectorAll(".table-modern tbody tr").forEach((row,i)=>{
+  row.style.opacity = 0;
+  row.style.transform = "translateY(15px)";
+  setTimeout(()=>{
+    row.style.transition = "0.3s ease";
+    row.style.opacity = 1;
+    row.style.transform = "translateY(0)";
+  }, i*80);
+});
+
+</script>
+
+{% endblock %}

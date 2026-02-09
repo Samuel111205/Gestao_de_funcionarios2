@@ -1,0 +1,222 @@
+<style>
+
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+  margin-bottom:30px;
+}
+
+.card{
+  background:var(--card);
+  padding:22px;
+  border-radius:14px;
+  box-shadow:0 8px 24px rgba(0,0,0,.08);
+  transition:.3s ease;
+  position:relative;
+  overflow:hidden;
+  opacity:0;
+  transform:translateY(25px);
+}
+
+.card.visible{
+  opacity:1;
+  transform:translateY(0);
+}
+
+.card::after{
+  content:"";
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:4px;
+  background:linear-gradient(to right,var(--accent),var(--primary));
+}
+
+.card:hover{
+  transform:translateY(-6px);
+}
+
+.card-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:10px;
+}
+
+.card p{
+  margin:0;
+  font-size:.9rem;
+  opacity:.7;
+}
+
+.card h2{
+  margin:8px 0;
+  font-size:1.9rem;
+  font-weight:600;
+}
+
+.card small{
+  font-size:.75rem;
+  opacity:.8;
+}
+
+.icon{
+  font-size:1.4rem;
+  opacity:.5;
+}
+
+.success{ color:#22c55e; }
+.info{ color:#3b82f6; }
+.warning{ color:#f59e0b; }
+.danger{ color:#ef4444; }
+
+</style>
+
+<section class="cards">
+
+  <div class="card">
+    <div class="card-top">
+      <p>Total de Funcionários</p>
+      <span class="icon">👥</span>
+    </div>
+    <h2 data-counter="{{ total_funcionarios }}">0</h2>
+    <small class="success">+12 este mês</small>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <p>Funcionários Ativos</p>
+      <span class="icon">🟢</span>
+    </div>
+    <h2 data-counter="{{ funcionarios_ativos }}">0</h2>
+    <small class="info">94% do total</small>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <p>Contratos Ativos</p>
+      <span class="icon">📄</span>
+    </div>
+    <h2 data-counter="{{ contratos_ativos }}">0</h2>
+    <small class="warning">Em vigor</small>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <p>Contratos Encerrados</p>
+      <span class="icon">❌</span>
+    </div>
+    <h2 data-counter="{{ contratos_encerrados }}">0</h2>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <p>Contratos Neste Mês</p>
+      <span class="icon">📅</span>
+    </div>
+    <h2 data-counter="{{ contratos_no_mes }}">0</h2>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <p>Custo Salarial Mensal</p>
+      <span class="icon">💰</span>
+    </div>
+    <h2 data-counter="{{ salarios.custo_total }}" data-money="true">0</h2>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <p>Média Salarial</p>
+      <span class="icon">📊</span>
+    </div>
+    <h2 data-counter="{{ salarios.media_salarial }}" data-money="true">0</h2>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <p>Maior Salário</p>
+      <span class="icon">⬆</span>
+    </div>
+    <h2 data-counter="{{ salarios.maior_salario }}" data-money="true">0</h2>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <p>Menor Salário</p>
+      <span class="icon">⬇</span>
+    </div>
+    <h2 data-counter="{{ salarios.menor_salario }}" data-money="true">0</h2>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <p>Funcionários em Férias</p>
+      <span class="icon">🏖</span>
+    </div>
+    <h2 data-counter="{{ funcionarios_em_ferias_hoje }}">0</h2>
+  </div>
+
+</section>
+
+<script>
+
+/* ==============================
+   CONTADOR SUAVE + FORMATAÇÃO
+================================ */
+
+const counters = document.querySelectorAll("[data-counter]");
+
+function animateCounter(el){
+  const target = parseFloat(el.dataset.counter);
+  const isMoney = el.dataset.money === "true";
+  let count = 0;
+  const duration = 1200;
+  const increment = target / (duration / 16);
+
+  function update(){
+    count += increment;
+
+    if(count >= target){
+      count = target;
+    }
+
+    if(isMoney){
+      el.innerText = Number(count).toLocaleString("pt-PT") + " kz";
+    }else{
+      el.innerText = Math.floor(count).toLocaleString("pt-PT");
+    }
+
+    if(count < target){
+      requestAnimationFrame(update);
+    }
+  }
+
+  update();
+}
+
+/* ==============================
+   ANIMAÇÃO AO SCROLL
+================================ */
+
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add("visible");
+
+      const counter = entry.target.querySelector("[data-counter]");
+      if(counter && !counter.classList.contains("started")){
+        counter.classList.add("started");
+        animateCounter(counter);
+      }
+    }
+  });
+},{threshold:0.4});
+
+document.querySelectorAll(".card").forEach(card=>{
+  observer.observe(card);
+});
+
+</script>

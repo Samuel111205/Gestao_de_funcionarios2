@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Salários{% endblock %}
+{% block content %}
+<style>
+    table{
+    width: 600px;
+    height: 200px;
+    border-collapse: collapse;
+  }
+  td{
+    border: 1px solid black;
+    padding: 9px;
+    text-align: left;
+  }
+  th{
+    border: 1px solid black;
+    padding: 9px;
+  }
+  .numero{
+    text-align: right;
+  }
+  .inexistente{
+    text-align: center;
+  }
+  caption{
+    font-size: 2em;
+    font-weight: bold;
+    padding: 10px;
+  }
+</style>
+<h2>Salario do Contrato</h2>
+<p>
+    Funcionario: <strong>{{ contrato.funcionario.nome_funcionario }}</strong>
+</p>
+<hr>
+<a href="{{ url_for('salario.criar_salario', contrato_id=contrato.id) }}">
+    Novo Salário
+</a>
+|
+<a href="{{ url_for('salario.resumo_salario', contrato_id=contrato.id) }}">
+    Resumo Mensal
+</a>
+<br><br>
+<table>
+    <thead>
+        <tr>
+            <th>Valor</th>
+            <th>Data Inicio</th>
+            <th>Data Fim</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in salarios %}
+        <tr>
+            <td class="numero">{{ s.valor }}</td>
+            <td class="numero">{{ s.data_inicio }}</td>
+            <td class="inexistente">
+                {% if s.data_fim %}
+                    {{ s.data_fim}}
+                {% else %}
+                    ---
+                {% endif %}
+            </td>
+            <td>
+                {% if s.ativo %}
+                    Ativo 
+                {% else %}
+                    Encerrado
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td>Nenhum salario registrado</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

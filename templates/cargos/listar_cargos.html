@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %} Cargos {% endblock %}
+
+{% block content %}
+
+<style>
+.top-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:15px;
+}
+
+.search-box, .filter{
+  padding:8px 12px;
+  border-radius:6px;
+  border:1px solid #ccc;
+}
+
+.badge{
+  padding:5px 10px;
+  border-radius:12px;
+  font-size:.8rem;
+  font-weight:600;
+}
+.badge-ativo{ background:#2ecc71; color:white; }
+.badge-inativo{ background:#e7080f; color:white; }
+
+.action-btn{
+  cursor:pointer;
+  color:#350FA3;
+  font-weight:600;
+  text-decoration:none;
+}
+  table{
+    width: 900px;
+    height: 200px;
+    border-collapse: collapse;
+  }
+  td{
+    border: 1px solid black;
+    padding: 9px;
+    text-align: left;
+  }
+  th{
+    border: 1px solid black;
+    padding: 9px;
+  }
+  .Acoes{
+    text-align: right;
+  }
+  caption{
+    font-size: 2em;
+    font-weight: bold;
+    padding: 10px;
+  }
+</style>
+
+<h2>Cargos</h2>
+
+<div class="top-bar">
+  <div>
+    <input id="search" class="search-box" placeholder="Pesquisar cargo">
+    <select id="filter" class="filter">
+      <option value="todos">Todos</option>
+      <option value="ativo">Ativo</option>
+      <option value="inativo">Inativo</option>
+    </select>
+  </div>
+
+  <a href="{{ url_for('cargos.cadastrar_cargo') }}" class="btn btn-primary">
+    Novo cargo
+  </a>
+</div>
+
+<table class="table table-hover" id="tabela">
+<thead>
+<tr>
+  <th>ID</th>
+  <th>Cargo</th>
+  <th>Departamento</th>
+  <th>Status</th>
+  <th>Ações</th>
+</tr>
+</thead>
+<tbody>
+{% for cargo in cargos %}
+<tr data-id="{{ cargo.id }}" data-status="{{ 'ativo' if cargo.ativo else 'inativo' }}">
+  <td>{{ cargo.id }}</td>
+  <td class="nome">{{ cargo.nome_cargo }}</td>
+  <td>{{ cargo.departamento.nome_departamento }}</td>
+  <td class="status">
+    {% if cargo.ativo %}
+      <span class="badge badge-ativo">Ativo</span>
+    {% else %}
+      <span class="badge badge-inativo">Inativo</span>
+    {% endif %}
+  </td>
+  <td>
+    {% if cargo.ativo %}
+      <a class="action-btn" href="{{ url_for('cargos.desativar_cargo', cargo_id=cargo.id) }}" onclick="return confirmar('desativar')">Desativar</a>
+    {% else %}
+      <a class="action-btn" href="{{ url_for('cargos.ativar_cargo', cargo_id=cargo.id) }}" onclick="return confirmar('ativar')">Ativar</a>
+    {% endif %}
+  </td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+<script>
+const search = document.getElementById("search");
+const filter = document.getElementById("filter");
+
+search.addEventListener("input", filtrar);
+filter.addEventListener("change", filtrar);
+
+function filtrar(){
+  document.querySelectorAll("#tabela tbody tr").forEach(linha=>{
+    const nome = linha.querySelector(".nome").innerText.toLowerCase();
+    const st = linha.dataset.status;
+    let visivel = true;
+
+    if(!nome.includes(search.value.toLowerCase())) visivel=false;
+    if(filter.value!=="todos" && st!==filter.value) visivel=false;
+
+    linha.style.display = visivel ? "" : "none";
+  });
+}
+
+/* modal global do base.html */
+function confirmar(id,acao){
+  openGlobalModal(`Confirmar ${acao} cargo?`, async ()=>{
+    let url = acao==="desativar"
+      ? `/cargos/desativar/${id}`
+      : `/cargos/ativar/${id}`;
+
+    const res = await fetch(url,{method:"POST"});
+    if(res.ok){
+      atualizarLinha(id,acao);
+      showToast("Operação realizada com sucesso");
+    }else{
+      showToast("Erro na operação");
+    }
+  });
+}
+
+function atualizarLinha(id,acao){
+  const linha = document.querySelector(`tr[data-id='${id}']`);
+  const statusTd = linha.querySelector(".status");
+  const acaoTd = linha.children[4];
+
+  if(acao==="desativar"){
+    linha.dataset.status="inativo";
+    statusTd.innerHTML = `<span class="badge badge-inativo">Inativo</span>`;
+    acaoTd.innerHTML = `<a class="action-btn" onclick="confirmar('${id}','ativar')">Ativar</a>`;
+  }else{
+    linha.dataset.status="ativo";
+    statusTd.innerHTML = `<span class="badge badge-ativo">Ativo</span>`;
+    acaoTd.innerHTML = `<a class="action-btn" onclick="confirmar('${id}','desativar')">Desativar</a>`;
+  }
+}
+</script>
+
+{% endblock %}
