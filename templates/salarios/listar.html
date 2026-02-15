@@ -1,80 +1,192 @@
 {% extends "base.html" %}
 {% block title %}Salários{% endblock %}
 {% block content %}
+
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+
 <style>
-    table{
-    width: 600px;
-    height: 200px;
-    border-collapse: collapse;
-  }
-  td{
-    border: 1px solid black;
-    padding: 9px;
-    text-align: left;
-  }
-  th{
-    border: 1px solid black;
-    padding: 9px;
-  }
-  .numero{
-    text-align: right;
-  }
-  .inexistente{
-    text-align: center;
-  }
-  caption{
-    font-size: 2em;
-    font-weight: bold;
-    padding: 10px;
-  }
+
+.salary-container{
+    background: var(--card);
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.08);
+}
+
+.header-section{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.btn-modern{
+    background: var(--primary);
+    color:white;
+    padding:8px 16px;
+    border-radius:8px;
+    text-decoration:none;
+    font-weight:500;
+    transition:.2s;
+}
+
+.btn-modern:hover{
+    opacity:.85;
+}
+
+.badge{
+    padding:5px 10px;
+    border-radius:20px;
+    font-size:.75rem;
+    font-weight:500;
+}
+
+.ativo{
+    background:#dcfce7;
+    color:#166534;
+}
+
+.encerrado{
+    background:#fee2e2;
+    color:#991b1b;
+}
+
+.valor{
+    font-weight:600;
+}
+
+.info-box{
+    padding:12px 15px;
+    border-radius:8px;
+    margin-bottom:20px;
+}
+
 </style>
-<h2>Salario do Contrato</h2>
-<p>
-    Funcionario: <strong>{{ contrato.funcionario.nome_funcionario }}</strong>
-</p>
-<hr>
-<a href="{{ url_for('salario.criar_salario', contrato_id=contrato.id) }}">
-    Novo Salário
-</a>
-|
-<a href="{{ url_for('salario.resumo_salario', contrato_id=contrato.id) }}">
-    Resumo Mensal
-</a>
-<br><br>
-<table>
-    <thead>
-        <tr>
-            <th>Valor</th>
-            <th>Data Inicio</th>
-            <th>Data Fim</th>
-            <th>Status</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for s in salarios %}
-        <tr>
-            <td class="numero">{{ s.valor }}</td>
-            <td class="numero">{{ s.data_inicio }}</td>
-            <td class="inexistente">
-                {% if s.data_fim %}
-                    {{ s.data_fim}}
-                {% else %}
-                    ---
-                {% endif %}
-            </td>
-            <td>
-                {% if s.ativo %}
-                    Ativo 
-                {% else %}
-                    Encerrado
-                {% endif %}
-            </td>
-        </tr>
+
+<div class="salary-container">
+
+<div class="header-section">
+    <div>
+        <h4>Salários do Contrato</h4>
+        <div class="info-box">
+            Funcionário: <strong>{{ contrato.funcionario.nome_funcionario }}</strong>
+        </div>
+    </div>
+
+    <div>
+        <a href="{{ url_for('salario.criar_salario', contrato_id=contrato.id) }}" class="btn-modern">
+            + Novo Salário
+        </a>
+
+        <a href="{{ url_for('salario.resumo_salario', contrato_id=contrato.id) }}" class="btn-modern" style="background:#64748b;">
+            📊 Resumo Mensal
+        </a>
+    </div>
+</div>
+
+<div style="overflow-x:auto;">
+<table id="tabelaSalarios" class="display">
+
+<thead>
+<tr>
+    <th>Valor</th>
+    <th>Data Início</th>
+    <th>Data Fim</th>
+    <th>Status</th>
+</tr>
+</thead>
+
+<tbody>
+{% for s in salarios %}
+<tr>
+
+    <td class="valor" data-order="{{ s.valor }}">
+        {{ s.valor }}
+    </td>
+
+    <td data-order="{{ s.data_inicio }}">
+        {{ s.data_inicio }}
+    </td>
+
+    <td data-order="{{ s.data_fim if s.data_fim else '9999-12-31' }}">
+        {% if s.data_fim %}
+            {{ s.data_fim }}
         {% else %}
-        <tr>
-            <td>Nenhum salario registrado</td>
-        </tr>
-        {% endfor %}
-    </tbody>
+            ---
+        {% endif %}
+    </td>
+
+    <td>
+        {% if s.ativo %}
+            <span class="badge ativo">Ativo</span>
+        {% else %}
+            <span class="badge encerrado">Encerrado</span>
+        {% endif %}
+    </td>
+
+</tr>
+{% else %}
+<tr>
+    <td colspan="4" style="text-align:center;">
+        Nenhum salário registrado
+    </td>
+</tr>
+{% endfor %}
+</tbody>
+
 </table>
+</div>
+
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+<script>
+
+$(document).ready(function(){
+
+    $('#tabelaSalarios').DataTable({
+        pageLength: 5,
+        order: [[1, 'desc']],
+        language: {
+            search: "Pesquisar:",
+            lengthMenu: "Mostrar _MENU_ registros",
+            info: "Mostrando _START_ até _END_ de _TOTAL_ registros",
+            paginate: {
+                previous: "Anterior",
+                next: "Próximo"
+            }
+        }
+    });
+
+});
+
+/* Formatação monetária automática */
+document.querySelectorAll(".valor").forEach(cell=>{
+    let valor = parseFloat(cell.innerText);
+    if(!isNaN(valor)){
+        cell.innerText = new Intl.NumberFormat('pt-PT', {
+            style: 'currency',
+            currency: 'AOA'
+        }).format(valor);
+    }
+});
+
+/* Animação suave de entrada */
+document.querySelectorAll("#tabelaSalarios tbody tr").forEach((row,i)=>{
+    row.style.opacity=0;
+    row.style.transform="translateY(10px)";
+    setTimeout(()=>{
+        row.style.transition="0.3s ease";
+        row.style.opacity=1;
+        row.style.transform="translateY(0)";
+    }, i*80);
+});
+
+</script>
+
 {% endblock %}
+

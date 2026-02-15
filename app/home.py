@@ -25,6 +25,7 @@ def home():
 @home_bp.route("/dashboard")
 @login_required
 def dashboard():
+
     ano=date.today().year
     hoje=date.today()
     primeiro_dia_mes=hoje.replace(day=1)
@@ -34,6 +35,7 @@ def dashboard():
     contratos_ativos = Contratos.query.filter_by(ativo=True).count()
     contratos_encerrados=Contratos.query.filter_by(ativo=False).count()
     contratos_no_mes=Contratos.query.filter(Contratos.data_inicio>=primeiro_dia_mes).count()
+    
     """
         custo_salarial_mes=db.session.query(
             func.coalesce(func.sum(Salarios.valor),0)
@@ -42,13 +44,16 @@ def dashboard():
         ).scalar()
     """
     dados=resumo_salarios()
+
     funcionarios_em_ferias_hoje=Ferias.query.filter(
         Ferias.data_inicio<=hoje,
         Ferias.data_fim>=hoje,
         Ferias.ativa==True
     ).count()
+
     dados_contratos=contratacoes_por_mes()
     dados_salarios=salarios_por_mes()
+
     return render_template(
         "dashboard.html",
         dados_contratos=dados_contratos,
@@ -67,10 +72,12 @@ def dashboard():
 @home_bp.route("/relatorios")
 @login_required
 def relatorios():
+
     dados_contratos=contratacoes_por_mes()
     dados_salarios=salarios_por_mes()
     dado_cargos=custo_por_cargos()
     dados_turnover=calcular_turnover()
+
     return render_template(
         "relatorios.html",
         dados_contratos=dados_contratos,
@@ -82,7 +89,9 @@ def relatorios():
 
 @home_bp.route("/exportar/relatorio-executivo")
 def exportar_relatorio_executivo():
+
     arquivo=gerar_relatorio_executivo()
+    
     return send_file(
             arquivo,
             as_attachment=True,
